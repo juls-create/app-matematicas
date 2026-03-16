@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma de Matemáticas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Poppins;
+background:linear-gradient(140deg,#ffd3f3,#d6f1ff);
+}
+
+.tarjeta{
+background:white;
+padding:20px;
+border-radius:20px;
+max-width:500px;
+margin:auto;
+margin-top:30px;
+box-shadow:0 10px 20px rgba(0,0,0,.1);
+}
+
+.btn{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:linear-gradient(90deg,#7bc7ff,#ff6fd8);
+color:white;
+font-weight:bold;
+cursor:pointer;
+margin-top:10px;
+}
+
+.input{
+width:100%;
+padding:10px;
+border-radius:8px;
+border:2px solid #eee;
+margin:10px 0;
+}
+
+.seccion{display:none}
+.activo{display:block}
+
+.menu-btn{
+position:fixed;
+top:10px;
+left:10px;
+font-size:22px;
+background:#ff6fd8;
+border:none;
+border-radius:10px;
+color:white;
+padding:8px 12px;
+cursor:pointer;
+}
+
+nav{
+position:fixed;
+top:0;
+left:-100%;
+width:250px;
+height:100%;
+background:white;
+padding:20px;
+transition:.3s;
+box-shadow:5px 0 15px rgba(0,0,0,.2);
+}
+
+nav button{
+width:100%;
+padding:10px;
+margin:6px 0;
+border:none;
+border-radius:10px;
+background:linear-gradient(90deg,#7bc7ff,#ff6fd8);
+color:white;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<button class="menu-btn" onclick="menu()">☰</button>
+
+<nav id="menu">
+<h3>Menú</h3>
+<button onclick="mostrar('inicio')">Inicio</button>
+<button onclick="mostrar('temas')">Videos</button>
+<button onclick="mostrar('practica')">Ejercicios</button>
+<button onclick="mostrar('progreso')">Mi perfil</button>
+</nav>
+
+<!-- LOGIN -->
+
+<section id="login" class="seccion activo">
+
+<div class="tarjeta">
+
+<h2>🔐 Login</h2>
+
+<input id="usuario" class="input" placeholder="Usuario">
+<input id="clave" type="password" class="input" placeholder="Contraseña">
+
+<button class="btn" onclick="login()">Entrar</button>
+<button class="btn" onclick="registrar()">Registrarse</button>
+
+</div>
+
+</section>
+
+<!-- CUESTIONARIO -->
+
+<section id="cuestionario" class="seccion">
+
+<div class="tarjeta">
+
+<h2>Cuestionario de aprendizaje</h2>
+
+<p>¿Cómo aprendes mejor?</p>
+<select id="p1" class="input">
+<option>Videos</option>
+<option>Lectura</option>
+<option>Ejercicios</option>
+</select>
+
+<p>¿Qué tema te cuesta más?</p>
+<select id="p2" class="input">
+<option>Álgebra</option>
+<option>Geometría</option>
+<option>Trigonometría</option>
+<option>Cálculo</option>
+</select>
+
+<p>¿Cuánto practicas matemáticas?</p>
+<select id="p3" class="input">
+<option>Poco</option>
+<option>Regular</option>
+<option>Mucho</option>
+</select>
+
+<button class="btn" onclick="guardarCuestionario()">Continuar</button>
+
+</div>
+
+</section>
+
+<!-- INICIO -->
+
+<section id="inicio" class="seccion">
+
+<div class="tarjeta">
+
+<h2>Bienvenido a Matemáticas</h2>
+
+<p>Aprende matemáticas con videos y ejercicios interactivos.</p>
+
+<button class="btn" onclick="mostrar('temas')">Comenzar</button>
+
+</div>
+
+</section>
+
+<section id="temas" class="seccion"></section>
+<section id="practica" class="seccion"></section>
+<section id="progreso" class="seccion"></section>
+
+<script>
+
+/* MENU */
+
+function menu(){
+let m=document.getElementById("menu")
+m.style.left=(m.style.left==="0%")?"-100%":"0%"
+}
+
+/* MOSTRAR SECCION */
+
+function mostrar(id){
+
+document.querySelectorAll(".seccion").forEach(s=>s.classList.remove("activo"))
+
+document.getElementById(id).classList.add("activo")
+
+document.getElementById("menu").style.left="-100%"
+
+if(id=="temas") generarVideos()
+if(id=="practica") generarPractica()
+if(id=="progreso") generarProgreso()
+
+}
+
+/* LOGIN */
+
+function registrar(){
+
+let u=document.getElementById("usuario").value
+let p=document.getElementById("clave").value
+
+localStorage.setItem("user",u)
+localStorage.setItem("pass",p)
+
+alert("Usuario registrado")
+
+}
+
+function login(){
+
+let u=document.getElementById("usuario").value
+let p=document.getElementById("clave").value
+
+let u2=localStorage.getItem("user")
+let p2=localStorage.getItem("pass")
+
+if(u===u2 && p===p2){
+mostrar("cuestionario")
+}else{
+alert("Datos incorrectos")
+}
+
+}
+
+/* CUESTIONARIO */
+
+function guardarCuestionario(){
+
+localStorage.setItem("aprendizaje",document.getElementById("p1").value)
+localStorage.setItem("dificultad",document.getElementById("p2").value)
+localStorage.setItem("practica",document.getElementById("p3").value)
+
+mostrar("inicio")
+
+}
+
+/* TEMAS */
+
+const DATA={
+
+fra:{n:"Fracciones",v:"https://www.youtube.com/embed/antZqj9ePys",
+p:[{q:"1/2 + 1/2",a:"1"},{q:"3/4 - 1/4",a:"1/2"}]},
+
+alg:{n:"Álgebra",v:"https://www.youtube.com/embed/LwCRRUa86w8",
+p:[{q:"x+x",a:"2x"},{q:"3a-a",a:"2a"}]},
+
+ecu:{n:"Ecuaciones",v:"https://www.youtube.com/embed/IHblqjW8RY8",
+p:[{q:"x+5=10",a:"5"},{q:"2x=20",a:"10"}]},
+
+geo:{n:"Geometría",v:"https://www.youtube.com/embed/fT-o9ZbeS8k",
+p:[{q:"Lados de un triángulo",a:"3"},{q:"Ángulos triángulo",a:"180"}]},
+
+tri:{n:"Trigonometría",v:"https://www.youtube.com/embed/2yScV_X_k98",
+p:[{q:"Sen(90)",a:"1"},{q:"Cos(0)",a:"1"}]},
+
+pol:{n:"Polinomios",v:"https://www.youtube.com/embed/N9_9Wv_R0uM",
+p:[{q:"x+x+x",a:"3x"},{q:"grado de x³",a:"3"}]},
+
+ga:{n:"Geometría analítica",v:"https://www.youtube.com/embed/8vYv_p-h5Dk",
+p:[{q:"Origen plano",a:"(0,0)"},{q:"Pendiente y=3x+1",a:"3"}]},
+
+fun:{n:"Funciones",v:"https://www.youtube.com/embed/Ll7xfe3HoZE",
+p:[{q:"f(x)=x+1 f(2)",a:"3"},{q:"f(x)=x² f(3)",a:"9"}]},
+
+est:{n:"Estadística",v:"https://www.youtube.com/embed/0XzAd8n9fE4",
+p:[{q:"Media 2 y 4",a:"3"},{q:"Moda 1,2,2,3",a:"2"}]},
+
+cd:{n:"Cálculo diferencial",v:"https://www.youtube.com/embed/uK4-s0ojHFg",
+p:[{q:"Derivada x²",a:"2x"},{q:"Derivada constante",a:"0"}]},
+
+ci:{n:"Cálculo integral",v:"https://www.youtube.com/embed/d7Y9W7-T9IM",
+p:[{q:"∫1 dx",a:"x + C"},{q:"∫x dx",a:"x²/2 + C"}]}
+
+}
+
+/* PUNTOS */
+
+let progreso=JSON.parse(localStorage.getItem("progreso_math"))||{
+puntos:0,
+nivel:1
+}
+
+function guardarProgreso(){
+localStorage.setItem("progreso_math",JSON.stringify(progreso))
+}
+
+function subirNivel(){
+
+if(progreso.puntos>=50 && progreso.nivel==1){progreso.nivel=2;alert("Subiste a nivel 2")}
+if(progreso.puntos>=120 && progreso.nivel==2){progreso.nivel=3;alert("Subiste a nivel 3")}
+if(progreso.puntos>=200 && progreso.nivel==3){progreso.nivel=4;alert("Subiste a nivel 4")}
+
+}
+
+/* VIDEOS */
+
+function generarVideos(){
+
+let h="<div class='tarjeta'><h2>Videos</h2>"
+
+Object.keys(DATA).forEach(k=>{
+
+h+=`<h3>${DATA[k].n}</h3>
+<iframe width="100%" height="250" src="${DATA[k].v}" allowfullscreen></iframe>`
+
+})
+
+h+="</div>"
+
+document.getElementById("temas").innerHTML=h
+
+}
+
+/* EJERCICIOS */
+
+function generarPractica(){
+
+let h="<div class='tarjeta'><h2>Ejercicios</h2>"
+
+Object.keys(DATA).forEach(k=>{
+
+DATA[k].p.forEach((e,i)=>{
+
+h+=`
+
+<p>${e.q}</p>
+
+<input id="${k+i}" class="input">
+
+<button class="btn" onclick="check('${k+i}','${e.a}')">Responder</button>
+
+`
+
+})
+
+})
+
+h+="</div>"
+
+document.getElementById("practica").innerHTML=h
+
+}
+
+function check(id,a){
+
+let v=document.getElementById(id)
+
+if(v.value.trim().toLowerCase()==a.toLowerCase()){
+
+v.style.borderColor="green"
+
+progreso.puntos+=10
+
+subirNivel()
+
+guardarProgreso()
+
+alert("Correcto +10 puntos")
+
+}else{
+
+v.style.borderColor="red"
+
+alert("Incorrecto")
+
+}
+
+}
+
+/* PERFIL */
+
+function generarProgreso(){
+
+document.getElementById("progreso").innerHTML=`
+
+<div class="tarjeta">
+
+<h2>Perfil del estudiante</h2>
+
+<p><b>Aprendes mejor con:</b> ${localStorage.getItem("aprendizaje")}</p>
+
+<p><b>Tema difícil:</b> ${localStorage.getItem("dificultad")}</p>
+
+<p><b>Práctica:</b> ${localStorage.getItem("practica")}</p>
+
+<hr>
+
+<h3>⭐ Puntos</h3>
+<h1>${progreso.puntos}</h1>
+
+<h3>🏆 Nivel</h3>
+<h1>${progreso.nivel}</h1>
+
+</div>
+
+`
+
+}
+
+</script>
+
+</body>
+</html>
